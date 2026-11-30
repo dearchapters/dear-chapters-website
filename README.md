@@ -65,3 +65,6 @@ If you create a separate product per edition, give each edition page its own lin
 - [ ] Connect the subscriber database (`supabase/SETUP.md`) and test the form
 - [ ] When payments are verified: restore the checkout links, click every one and complete a test purchase
 - [ ] Confirm prices, product contents and personal-use terms
+
+## Payments and automatic downloads
+Built on Supabase (database, private file storage, edge functions), Bayarcash (payments) and Brevo (email). The checkout is hidden until `CHECKOUT.live = true` in `script.js`; add `?preview=1` to the site address to test it privately. Full instructions: `supabase/PAYMENTS_SETUP.md`.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank you | Dear Chapters</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F5F0E9">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--plum:#493B3D;--burgundy:#754C50;--ivory:#F5F0E9;--taupe:#7E6661;--serif:"Cormorant Garamond",Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:30px;background:var(--ivory);color:var(--plum);font-family:var(--sans);text-align:center}
+    .eyebrow{color:var(--burgundy);font-size:11px;font-weight:600;letter-spacing:2px}
+    h1{margin:22px 0 14px;font-family:var(--serif);font-size:clamp(44px,9vw,76px);font-weight:400;line-height:.98;letter-spacing:-1.5px}
+    h1 em{color:var(--burgundy)}
+    p{max-width:420px;margin:0 auto 18px;color:var(--taupe);font-size:14px;line-height:1.9}
+    a.btn{display:inline-flex;align-items:center;min-height:50px;margin-top:12px;padding:13px 24px;background:var(--burgundy);color:#fff;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.5px}
+    a.btn:hover{background:var(--plum)}
+    a.plain{color:var(--burgundy)}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="eyebrow" id="kicker">THANK YOU</span>
+    <h1 id="title">Thank you.<br><em>Check your inbox.</em></h1>
+    <p id="msg1">If your payment went through, your planner is on its way to your email. It usually arrives within a few minutes.</p>
+    <p id="msg2">Please look in your spam or promotions folder too. Still nothing after 15 minutes? Email <a class="plain" href="mailto:dearchapters.co@gmail.com">dearchapters.co@gmail.com</a> and include your order number.</p>
+    <a class="btn" href="index.html">Back to Dear Chapters</a>
+  </main>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var d = p.get("d");
+      var texts = {
+        invalid: ["LINK PROBLEM", "This link <em>isn't valid.</em>", "Please use the button in your email, or copy the whole address into your browser.", "Need help? Email dearchapters.co@gmail.com and we will send a fresh link."],
+        notpaid: ["LINK PROBLEM", "We could not find <em>a paid order.</em>", "If you have only just paid, please wait a minute and try the link again.", "Still stuck? Email dearchapters.co@gmail.com with your order number."],
+        limit: ["DOWNLOAD LIMIT", "This link has <em>reached its limit.</em>", "To keep your planner safe, each link works for a limited number of downloads.", "Email dearchapters.co@gmail.com and we will happily send a fresh link."],
+        unavailable: ["ONE MOMENT", "Your file is <em>not available yet.</em>", "Something went wrong preparing your download.", "Please email dearchapters.co@gmail.com and we will sort it out right away."]
+      };
+      if (d && texts[d]) {
+        var t = texts[d];
+        document.getElementById("kicker").textContent = t[0];
+        document.getElementById("title").innerHTML = t[1];
+        document.getElementById("msg1").textContent = t[2];
+        document.getElementById("msg2").textContent = t[3];
+      } else if (p.get("order")) {
+        document.getElementById("msg2").innerHTML += "<br>Your order number is <strong>" + p.get("order").replace(/[^A-Za-z0-9]/g, "") + "</strong>.";
+      }
+    })();
+  </script>
+</body>
+</html>

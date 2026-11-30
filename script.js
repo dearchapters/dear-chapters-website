@@ -234,6 +234,116 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // CHECKOUT + FREE TRIAL
+  // Payments stay switched off for visitors until CHECKOUT.live is true.
+  // To test the real flow privately first, open the site with ?preview=1 on the end of the address.
+  const CHECKOUT = { live: false };
+  const qs = new URLSearchParams(location.search);
+  const previewMode = qs.get("preview") === "1";
+  const checkoutOn = CHECKOUT.live || previewMode;
+  const fnUrl = SUBSCRIBE_CONFIG.supabaseUrl.replace(/\/$/, "") + "/functions/v1";
+  const ARROW = '<svg class="arr" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h17M13 1l5 5-5 5"/></svg>';
+  const EDITIONS = ["og", "minimalist", "coquette", "luxury"];
+
+  const dialog = document.querySelector("#checkout-dialog");
+  const cform = document.querySelector("#checkout-form");
+
+  if (dialog && cform) {
+    const el = (id) => document.querySelector("#" + id);
+    const cstatus = el("checkout-status");
+    const csubmit = el("checkout-submit");
+    let mode = "full";
+
+    const say = (msg, kind) => { cstatus.textContent = msg; cstatus.className = "subscribe-status" + (kind ? " is-" + kind : ""); };
+
+    const openCheckout = (which, edition) => {
+      mode = which;
+      cform.reset();
+      say("", "");
+      csubmit.disabled = false;
+      const full = which === "full";
+      el("checkout-kicker").textContent = full ? "THE FULL EDITION" : "THE TRIAL EDITION";
+      el("checkout-title").textContent = full ? "Choose your edition" : "Try Dear Chapters, free";
+      el("checkout-lead").textContent = full
+        ? "RM59.90 for one edition. All four have the same pages and features; only the look is different."
+        : "We will email you a personal download link for the Trial Edition (December 2026 to January 2027).";
+      el("edition-picker").hidden = !full;
+      el("email-hint").textContent = full ? "Your planner link will be sent here after payment." : "";
+      el("join-row").hidden = full;
+      csubmit.innerHTML = (full ? "Pay RM59.90 securely " : "Email me the trial ") + ARROW;
+      el("checkout-fine").textContent = full
+        ? "You will be taken to Bayarcash to pay securely by online banking. Your planner is emailed to you automatically once the payment is confirmed."
+        : "No payment needed. You can unsubscribe from emails at any time.";
+      if (full && edition) {
+        const r = cform.querySelector('input[name="edition"][value="' + edition + '"]');
+        if (r) r.checked = true;
+      }
+      if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
+    };
+
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    cform.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+
+    cform.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(cform);
+      const name = String(data.get("name") || "").trim();
+      const email = String(data.get("email") || "").trim().toLowerCase();
+      const edition = String(data.get("edition") || "");
+
+      if (mode === "full" && !EDITIONS.includes(edition)) { say("Please choose one edition.", "error"); return; }
+      if (!name) { say("Please enter your name.", "error"); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say("Please enter a valid email address.", "error"); return; }
+
+      csubmit.disabled = true;
+      say(mode === "full" ? "Taking you to the secure payment page..." : "Sending your trial...", "");
+
+      try {
+        const res = await fetch(fnUrl + (mode === "full" ? "/create-checkout" : "/request-trial"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(mode === "full"
+            ? { name, email, edition }
+            : { name, email, join_list: data.get("join_list") === "on", company: data.get("company") || "" })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) { say(out.error || "Something went wrong. Please try again.", "error"); csubmit.disabled = false; return; }
+
+        if (mode === "full") {
+          if (out.url) { window.location.href = out.url; return; }
+          say("We could not start the payment. Please try again.", "error");
+          csubmit.disabled = false;
+        } else {
+          say("Thank you! Your trial is on its way. Please check your inbox, and your spam folder too.", "ok");
+        }
+      } catch (err) {
+        say("We could not connect. Please try again in a moment.", "error");
+        csubmit.disabled = false;
+      }
+    });
+
+    if (checkoutOn) {
+      document.querySelectorAll("[data-checkout]").forEach((btn) => {
+        const which = btn.dataset.checkout;
+        btn.disabled = false;
+        btn.classList.remove("is-soon");
+        btn.innerHTML = (which === "full" ? "Choose your edition " : "Get the free trial ") + ARROW;
+        btn.addEventListener("click", () => openCheckout(which));
+      });
+
+      const want = qs.get("buy");
+      if (EDITIONS.includes(want)) openCheckout("full", want);
+    }
+  }
+
+  // Edition pages: send the button to the checkout on the home page once payments are on
+  if (checkoutOn) {
+    document.querySelectorAll("[data-buy-edition]").forEach((a) => {
+      a.href = "index.html?buy=" + a.dataset.buyEdition + (previewMode ? "&preview=1" : "");
+      a.innerHTML = "Buy this edition " + ARROW;
+    });
+  }
+
   // MISSING IMAGES: show a soft placeholder instead of a broken icon
   document.querySelectorAll("img").forEach(img => {
     const mark = () => img.classList.add("img-missing");

@@ -1,0 +1,15 @@
+# Only needed if you deploy with the Supabase command line.
+# (In the dashboard, switch "Verify JWT" OFF for each of these functions.)
+# They are called by visitors' browsers, by Bayarcash and by email links, none of which carry a login token.
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.bayarcash-callback]
+verify_jwt = false
+
+[functions.request-trial]
+verify_jwt = false
+
+[functions.download]
+verify_jwt = false

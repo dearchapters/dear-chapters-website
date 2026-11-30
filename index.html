@@ -502,7 +502,7 @@
           </ul>
 
           <!-- PAUSED: payment link removed while payment verification is pending.  Original links are listed in README.md -->
-          <span class="button button-light is-soon" aria-disabled="true">Coming soon</span>
+          <button type="button" class="button button-light is-soon" data-checkout="full" disabled>Coming soon</button>
         </article>
 
         <article class="price-card price-trial">
@@ -532,7 +532,7 @@
           </ul>
 
           <!-- PAUSED: payment link removed while payment verification is pending.  Original links are listed in README.md -->
-          <span class="button button-outline is-soon" aria-disabled="true">Coming soon</span>
+          <button type="button" class="button button-outline is-soon" data-checkout="trial" disabled>Coming soon</button>
         </article>
 
       </div>
@@ -823,7 +823,79 @@
     <a href="#subscribe" class="button">Notify me <svg class="arr" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6h17M13 1l5 5-5 5"/></svg></a>
   </div>
 
-  <script src="script.js?v=3"></script>
+  <!-- CHECKOUT / FREE TRIAL (opened by the buttons in the pricing section) -->
+  <dialog class="checkout" id="checkout-dialog" aria-labelledby="checkout-title">
+    <form class="checkout-form" id="checkout-form" novalidate>
+      <button type="button" class="checkout-close" data-close aria-label="Close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg>
+      </button>
+
+      <span class="eyebrow" id="checkout-kicker"></span>
+      <h2 id="checkout-title"></h2>
+      <p class="checkout-lead" id="checkout-lead"></p>
+
+      <fieldset class="edition-picker" id="edition-picker">
+        <legend>Choose your edition <em>(one per purchase)</em></legend>
+        <div class="pick-grid">
+          <label class="pick">
+            <input type="radio" name="edition" value="og">
+            <span class="pick-card">
+              <img src="assets/products/og-cover.jpg" alt="" loading="lazy">
+              <span class="pick-name">Signature</span>
+            </span>
+          </label>
+          <label class="pick">
+            <input type="radio" name="edition" value="minimalist">
+            <span class="pick-card">
+              <img src="assets/products/minimalist-cover.jpg" alt="" loading="lazy">
+              <span class="pick-name">Minimalist</span>
+            </span>
+          </label>
+          <label class="pick">
+            <input type="radio" name="edition" value="coquette">
+            <span class="pick-card">
+              <img src="assets/products/coquette-cover.jpg" alt="" loading="lazy">
+              <span class="pick-name">Coquette</span>
+            </span>
+          </label>
+          <label class="pick">
+            <input type="radio" name="edition" value="luxury">
+            <span class="pick-card">
+              <img src="assets/products/luxury-cover.jpg" alt="" loading="lazy">
+              <span class="pick-name">Luxury</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span>Your name</span>
+        <input type="text" name="name" required autocomplete="name" maxlength="150">
+      </label>
+
+      <label class="field">
+        <span>Email address</span>
+        <input type="email" name="email" required autocomplete="email" maxlength="200" placeholder="you@example.com">
+        <small class="field-hint" id="email-hint"></small>
+      </label>
+
+      <label class="check" id="join-row">
+        <input type="checkbox" name="join_list" checked>
+        <span>Also send me launch news and the weekly love letter</span>
+      </label>
+
+      <div class="hp" aria-hidden="true">
+        <label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button type="submit" class="button button-dark" id="checkout-submit"></button>
+
+      <p class="subscribe-status" id="checkout-status" role="status" aria-live="polite"></p>
+      <p class="subscribe-fine" id="checkout-fine"></p>
+    </form>
+  </dialog>
+
+  <script src="script.js?v=4"></script>
 
 </body>
 </html>

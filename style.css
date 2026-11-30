@@ -2688,3 +2688,198 @@ body.edition {
   /* subscribe form */
   .subscribe-status { min-height: 0; }
 }
+
+
+/* ---------------------------------------------------------
+   CHECKOUT DIALOG (edition choice + free trial)
+   --------------------------------------------------------- */
+
+.checkout {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--plum);
+  overflow: auto;
+}
+
+.checkout::backdrop {
+  background: rgba(73, 59, 61, 0.55);
+}
+
+.checkout-form {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: 40px 34px 30px;
+}
+
+.checkout-form h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.checkout-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.checkout-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  cursor: pointer;
+}
+
+.checkout-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.checkout-form .field {
+  display: grid;
+  gap: 8px;
+}
+
+.checkout-form .field > span,
+.checkout-form legend {
+  color: var(--burgundy);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.checkout-form legend em {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.checkout-form legend { padding: 0; margin-bottom: 12px; }
+
+.checkout-form input[type="text"],
+.checkout-form input[type="email"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.checkout-form input:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
+.checkout-form .field-hint {
+  min-height: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.checkout-form .field-hint:empty { display: none; }
+
+.checkout-form .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.checkout-form .check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--burgundy);
+}
+
+.checkout-form .button {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.checkout-form .button:disabled { opacity: 0.6; cursor: wait; }
+.checkout-form [hidden] { display: none !important; }
+
+.edition-picker { margin: 0; padding: 0; border: 0; }
+
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pick { position: relative; display: block; cursor: pointer; }
+
+.pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick-card {
+  display: grid;
+  gap: 8px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pick-card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  display: block;
+}
+
+.pick-name {
+  padding: 0 4px;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.pick:hover .pick-card { border-color: var(--taupe); }
+.pick input:checked + .pick-card { border-color: var(--burgundy); box-shadow: 0 0 0 2px var(--burgundy); }
+.pick input:focus-visible + .pick-card { outline: 2px solid var(--burgundy); outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .checkout-form { padding: 36px 18px 24px; }
+  .checkout-form h2 { font-size: 32px; padding-right: 36px; }
+  .pick-name { font-size: 20px; }
+}
