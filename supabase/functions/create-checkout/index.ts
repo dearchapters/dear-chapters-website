@@ -68,7 +68,9 @@ Deno.serve(async (req) => {
     return reply({ error: "Something went wrong. Please try again." }, 500);
   }
 
+  // Payment channel 1 = FPX online banking. Always sent, so the signed checksum is unambiguous.
   const intent: Record<string, string> = {
+    payment_channel: Deno.env.get("BAYARCASH_PAYMENT_CHANNEL") ?? "1",
     order_number: orderNumber,
     amount: FULL_PRICE,
     payer_name: name,
