@@ -9,19 +9,27 @@
 create table if not exists public.product_files (
   product    text not null check (product in ('full', 'trial')),
   edition    text not null default '' check (edition in ('', 'og', 'minimalist', 'coquette', 'luxury')),
+  kind       text not null default 'planner' check (kind in ('planner', 'tutorial')),
   file_path  text not null,
   label      text not null,
-  primary key (product, edition),
+  primary key (product, edition, kind),
   check ((product = 'trial' and edition = '') or (product = 'full' and edition <> ''))
 );
 
-insert into public.product_files (product, edition, file_path, label) values
-  ('trial', '',           'trial.pdf',             'Dear Chapters Trial Edition'),
-  ('full',  'og',         'full-signature.pdf',    'Dear Chapters 2027, Signature Edition'),
-  ('full',  'minimalist', 'full-minimalist.pdf',   'Dear Chapters 2027, Minimalist Edition'),
-  ('full',  'coquette',   'full-coquette.pdf',     'Dear Chapters 2027, Coquette Edition'),
-  ('full',  'luxury',     'full-luxury.pdf',       'Dear Chapters 2027, Luxury Edition')
-on conflict (product, edition) do nothing;
+insert into public.product_files (product, edition, kind, file_path, label) values
+  ('full', 'og',         'planner',  'DC_Signature_2027_Planner.pdf',   'Dear Chapters 2027 Planner, Signature Edition'),
+  ('full', 'og',         'tutorial', 'Tutorial_Signature.pdf',          'Dear Chapters Tutorial, Signature Edition'),
+  ('full', 'minimalist', 'planner',  'DC_Minimalist_2027_Planner.pdf',  'Dear Chapters 2027 Planner, Minimalist Edition'),
+  ('full', 'minimalist', 'tutorial', 'Tutorial_Minimalist.pdf',         'Dear Chapters Tutorial, Minimalist Edition'),
+  ('full', 'coquette',   'planner',  'DC_Coquette_2027_Planner.pdf',    'Dear Chapters 2027 Planner, Coquette Edition'),
+  ('full', 'coquette',   'tutorial', 'Tutorial_Coquette.pdf',           'Dear Chapters Tutorial, Coquette Edition'),
+  ('full', 'luxury',     'planner',  'DC_Luxury_2027_Planner.pdf',      'Dear Chapters 2027 Planner, Luxury Edition'),
+  ('full', 'luxury',     'tutorial', 'Tutorial_Luxury.pdf',             'Dear Chapters Tutorial, Luxury Edition')
+on conflict (product, edition, kind) do nothing;
+-- The free trial file is added once you tell us its file name (see PAYMENTS_SETUP.md).
+insert into public.product_files (product, edition, kind, file_path, label) values
+  ('trial', '', 'planner', 'trial.pdf', 'Dear Chapters Trial Edition')
+on conflict (product, edition, kind) do nothing;
 
 -- 2. ORDERS (a paid purchase or a free trial request) ------------------------
 create table if not exists public.orders (

@@ -30,7 +30,7 @@ function sameText(a: string, b: string) {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-function emailHtml(name: string, label: string, link: string, orderNumber: string) {
+function emailHtml(name: string, label: string, link: string, orderNumber: string, tutorialLink: string) {
   return `<!doctype html><html><body style="margin:0;background:#F5F0E9;font-family:Arial,Helvetica,sans-serif;color:#493B3D">
 <div style="max-width:560px;margin:0 auto;padding:40px 24px">
 <p style="letter-spacing:4px;font-size:12px;color:#754C50;margin:0 0 28px">DEAR CHAPTERS</p>
@@ -38,6 +38,7 @@ function emailHtml(name: string, label: string, link: string, orderNumber: strin
 <p style="font-size:16px;line-height:1.7;margin:0 0 8px">Thank you so much. Here is your download:</p>
 <p style="font-size:16px;line-height:1.7;margin:0 0 26px"><strong>${esc(label)}</strong></p>
 <p style="margin:0 0 30px"><a href="${link}" style="background:#754C50;color:#F5F0E9;text-decoration:none;padding:15px 28px;font-size:14px;letter-spacing:1px">DOWNLOAD YOUR PLANNER</a></p>
+<p style="font-size:14px;line-height:1.7;margin:0 0 24px">New to digital planning? Here is your <a href="${tutorialLink}" style="color:#754C50">step-by-step tutorial (PDF)</a>.</p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 10px">Import the file into a compatible digital note-taking app on your iPad or tablet to begin. It is designed primarily for landscape use.</p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 10px">This link is personal to you, so please do not share it. If the button does not work, copy this address into your browser:<br><span style="word-break:break-all">${link}</span></p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 28px">Need help? Just reply to this email.</p>
@@ -110,9 +111,10 @@ Deno.serve(async (req) => {
     }
     if (!order.emailed_at) {
       try {
-        const { data: file } = await supabase.from("product_files").select("label").eq("product", "full").eq("edition", order.edition).maybeSingle();
+        const { data: file } = await supabase.from("product_files").select("label").eq("product", "full").eq("edition", order.edition).eq("kind", "planner").maybeSingle();
         const link = `${Deno.env.get("SUPABASE_URL")}/functions/v1/download?t=${order.download_token}`;
-        await sendEmail(order.email, order.name, "Your Dear Chapters planner", emailHtml(order.name, file?.label ?? "Dear Chapters 2027 Planner", link, order.order_number));
+        const tutorialLink = link + "&f=tutorial";
+        await sendEmail(order.email, order.name, "Your Dear Chapters planner", emailHtml(order.name, file?.label ?? "Dear Chapters 2027 Planner", link, order.order_number, tutorialLink));
         await supabase.from("orders").update({ emailed_at: new Date().toISOString() }).eq("id", order.id);
       } catch (err) {
         // The order stays "paid" with no emailed_at. Bayarcash's next notification, or you, can resend it.

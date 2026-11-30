@@ -22,7 +22,8 @@ Deno.serve(async (req) => {
   if (!order || order.status !== "paid") return problem("notpaid");
   if (order.download_count >= order.max_downloads) return problem("limit");
 
-  const { data: file } = await supabase.from("product_files").select("file_path, label").eq("product", order.product).eq("edition", order.edition).maybeSingle();
+  const kind = new URL(req.url).searchParams.get("f") === "tutorial" ? "tutorial" : "planner";
+  const { data: file } = await supabase.from("product_files").select("file_path, label").eq("product", order.product).eq("edition", order.edition).eq("kind", kind).maybeSingle();
   if (!file) return problem("unavailable");
 
   const ext = file.file_path.includes(".") ? file.file_path.slice(file.file_path.lastIndexOf(".")) : "";

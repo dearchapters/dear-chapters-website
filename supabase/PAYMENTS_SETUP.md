@@ -8,9 +8,9 @@ IMPORTANT: this was written without being able to log in to Bayarcash, so it has
 Supabase > SQL Editor > New query > paste all of `supabase/payments.sql` > Run.
 
 ## 2. Upload the planner files
-Supabase > Storage > bucket `planners` (private, created by the SQL) > Upload these exact names:
-`trial.pdf`, `full-signature.pdf`, `full-minimalist.pdf`, `full-coquette.pdf`, `full-luxury.pdf`.
-If your files have other names or are not PDFs, edit the `file_path` column in the `product_files` table.
+Supabase > Storage > bucket `planners` (private, created by the SQL) > Upload these exact file names:
+`DC_Signature_2027_Planner.pdf`, `Tutorial_Signature.pdf`, `DC_Minimalist_2027_Planner.pdf`, `Tutorial_Minimalist.pdf`, `DC_Coquette_2027_Planner.pdf`, `Tutorial_Coquette.pdf`, `DC_Luxury_2027_Planner.pdf`, `Tutorial_Luxury.pdf`, and the free trial as `trial.pdf`.
+If a name differs, edit the `file_path` column in the `product_files` table.
 
 ## 3. Brevo (free email sender, 300 emails/day)
 1. Sign up at brevo.com.
