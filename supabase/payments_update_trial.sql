@@ -10,9 +10,9 @@ begin
   end loop;
 end $$;
 
-alter table public.product_files add constraint product_files_edition_required check (edition <> '');
-
 delete from public.product_files where product = 'trial' and edition = '';
+
+alter table public.product_files add constraint product_files_edition_required check (edition <> '');
 
 insert into public.product_files (product, edition, kind, file_path, label) values
   ('trial', 'og',         'planner', 'DC_Trial_Signature_2027_Planner.pdf',  'Dear Chapters Trial, Signature Edition'),
