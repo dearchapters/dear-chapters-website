@@ -63,6 +63,8 @@ Deno.serve(async (req) => {
   const name = String(input?.name ?? "").trim().slice(0, 150);
   const email = String(input?.email ?? "").trim().toLowerCase();
   const joinList = input?.join_list === true;
+  const edition = String(input?.edition ?? "");
+  if (!["og", "minimalist", "coquette", "luxury"].includes(edition)) return reply({ error: "Please choose an edition." }, 400);
 
   if (!name) return reply({ error: "Please enter your name." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 250) return reply({ error: "Please enter a valid email address." }, 400);
@@ -75,7 +77,7 @@ Deno.serve(async (req) => {
   if (!order) {
     const orderNumber = "TR" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
     const { data: created, error } = await supabase.from("orders").insert({
-      order_number: orderNumber, product: "trial", edition: "", name, email, amount: 0,
+      order_number: orderNumber, product: "trial", edition, name, email, amount: 0,
       status: "paid", paid_at: new Date().toISOString(),
     }).select("*").single();
     if (error || !created) {
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
   const recentlySent = order.emailed_at && Date.now() - new Date(order.emailed_at).getTime() < 5 * 60 * 1000;
   if (!recentlySent) {
     try {
-      const { data: file } = await supabase.from("product_files").select("label").eq("product", "trial").eq("edition", "").maybeSingle();
+      const { data: file } = await supabase.from("product_files").select("label").eq("product", "trial").eq("edition", order.edition).eq("kind", "planner").maybeSingle();
       const link = `${Deno.env.get("SUPABASE_URL")}/functions/v1/download?t=${order.download_token}`;
       await sendEmail(email, order.name, "Your free Dear Chapters trial", emailHtml(order.name, file?.label ?? "Dear Chapters Trial Edition", link));
       await supabase.from("orders").update({ emailed_at: new Date().toISOString() }).eq("id", order.id);

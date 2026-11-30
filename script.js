@@ -266,15 +266,15 @@ document.addEventListener("DOMContentLoaded", () => {
       el("checkout-title").textContent = full ? "Choose your edition" : "Try Dear Chapters, free";
       el("checkout-lead").textContent = full
         ? "RM59.90 for one edition. All four have the same pages and features; only the look is different."
-        : "We will email you a personal download link for the Trial Edition (December 2026 to January 2027).";
-      el("edition-picker").hidden = !full;
+        : "Pick the look you like and we will email you a personal link to the free Trial Edition (December 2026 to January 2027).";
+      el("edition-picker").hidden = false;
       el("email-hint").textContent = full ? "Your planner link will be sent here after payment." : "";
       el("join-row").hidden = full;
       csubmit.innerHTML = (full ? "Pay RM59.90 securely " : "Email me the trial ") + ARROW;
       el("checkout-fine").textContent = full
         ? "You will be taken to Bayarcash to pay securely by online banking. Your planner is emailed to you automatically once the payment is confirmed."
         : "No payment needed. You can unsubscribe from emails at any time.";
-      if (full && edition) {
+      if (edition) {
         const r = cform.querySelector('input[name="edition"][value="' + edition + '"]');
         if (r) r.checked = true;
       }
@@ -291,7 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const email = String(data.get("email") || "").trim().toLowerCase();
       const edition = String(data.get("edition") || "");
 
-      if (mode === "full" && !EDITIONS.includes(edition)) { say("Please choose one edition.", "error"); return; }
+      if (!EDITIONS.includes(edition)) { say("Please choose one edition.", "error"); return; }
       if (!name) { say("Please enter your name.", "error"); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say("Please enter a valid email address.", "error"); return; }
 
@@ -304,7 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(mode === "full"
             ? { name, email, edition }
-            : { name, email, join_list: data.get("join_list") === "on", company: data.get("company") || "" })
+            : { name, email, edition, join_list: data.get("join_list") === "on", company: data.get("company") || "" })
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) { say(out.error || "Something went wrong. Please try again.", "error"); csubmit.disabled = false; return; }

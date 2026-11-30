@@ -13,7 +13,7 @@ create table if not exists public.product_files (
   file_path  text not null,
   label      text not null,
   primary key (product, edition, kind),
-  check ((product = 'trial' and edition = '') or (product = 'full' and edition <> ''))
+  check (edition <> '')
 );
 
 insert into public.product_files (product, edition, kind, file_path, label) values
@@ -26,9 +26,11 @@ insert into public.product_files (product, edition, kind, file_path, label) valu
   ('full', 'luxury',     'planner',  'DC_Luxury_2027_Planner.pdf',      'Dear Chapters 2027 Planner, Luxury Edition'),
   ('full', 'luxury',     'tutorial', 'Tutorial_Luxury.pdf',             'Dear Chapters Tutorial, Luxury Edition')
 on conflict (product, edition, kind) do nothing;
--- The free trial file is added once you tell us its file name (see PAYMENTS_SETUP.md).
 insert into public.product_files (product, edition, kind, file_path, label) values
-  ('trial', '', 'planner', 'trial.pdf', 'Dear Chapters Trial Edition')
+  ('trial', 'og',         'planner', 'DC_Trial_Signature_2027_Planner.pdf',  'Dear Chapters Trial, Signature Edition'),
+  ('trial', 'minimalist', 'planner', 'DC_Trial_Minimalist_2027_Planner.pdf', 'Dear Chapters Trial, Minimalist Edition'),
+  ('trial', 'coquette',   'planner', 'DC_Trial_Coquette_2027_Planner.pdf',   'Dear Chapters Trial, Coquette Edition'),
+  ('trial', 'luxury',     'planner', 'DC_Trial_Luxury_2027_Planner.pdf',     'Dear Chapters Trial, Luxury Edition')
 on conflict (product, edition, kind) do nothing;
 
 -- 2. ORDERS (a paid purchase or a free trial request) ------------------------
@@ -48,7 +50,7 @@ create table if not exists public.orders (
   created_at       timestamptz not null default now(),
   paid_at          timestamptz,
   emailed_at       timestamptz,
-  check ((product = 'trial' and edition = '') or (product = 'full' and edition <> ''))
+  check (edition <> '')
 );
 
 create unique index if not exists orders_download_token_key on public.orders (download_token);
