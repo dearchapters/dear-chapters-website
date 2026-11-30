@@ -44,7 +44,7 @@ Payments are paused while payment verification is pending. The site shows "Comin
 Search for `PAUSED` in `index.html` and each edition page. Each one marks a spot where a checkout link was removed. Put the original link back and delete the "Coming soon" markup next to it:
 
 - Full Edition: `https://payhip.com/b/fzme7` (home page and all four edition pages)
-- Trial Edition: `https://payhip.com/b/z352C` (home page only; the edition pages used to link to it under the main button)
+- Trial Edition: now FREE (no checkout needed). Link its button to a free download page or file instead of a payment link.
 
 On each edition page, also restore the price line, the button text ("Purchase the Full Edition") and the trial line. The simplest way is to look at the earlier version of the file in the repository's commit history. Also remove the announcement bar's "COMING SOON" wording and change the sticky mobile bar back to the price.
 
