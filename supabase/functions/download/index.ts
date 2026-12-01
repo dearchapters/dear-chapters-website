@@ -20,9 +20,13 @@ Deno.serve(async (req) => {
 
   const { data: order } = await supabase.from("orders").select("*").eq("download_token", token).maybeSingle();
   if (!order || order.status !== "paid") return problem("notpaid");
-  if (order.download_count >= order.max_downloads) return problem("limit");
 
   const kind = new URL(req.url).searchParams.get("f") === "tutorial" ? "tutorial" : "planner";
+  // Each file (planner, tutorial) can be downloaded up to MAX_PER_FILE times per order.
+  const MAX_PER_FILE = Number(Deno.env.get("MAX_DOWNLOADS_PER_FILE") ?? "3");
+  const countColumn = kind === "tutorial" ? "tutorial_downloads" : "planner_downloads";
+  if ((order[countColumn] ?? 0) >= MAX_PER_FILE) return problem("limit");
+
   const { data: file } = await supabase.from("product_files").select("file_path, label").eq("product", order.product).eq("edition", order.edition).eq("kind", kind).maybeSingle();
   if (!file) return problem("unavailable");
 
@@ -35,6 +39,6 @@ Deno.serve(async (req) => {
     return problem("unavailable");
   }
 
-  await supabase.from("orders").update({ download_count: order.download_count + 1 }).eq("id", order.id);
+  await supabase.from("orders").update({ download_count: order.download_count + 1, [countColumn]: (order[countColumn] ?? 0) + 1 }).eq("id", order.id);
   return new Response(null, { status: 302, headers: { Location: signed.signedUrl, "Cache-Control": "no-store" } });
 });

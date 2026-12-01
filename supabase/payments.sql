@@ -49,6 +49,8 @@ create table if not exists public.orders (
   status           text not null default 'pending' check (status in ('pending', 'paid', 'failed')),
   download_token   uuid not null default gen_random_uuid(),
   download_count   integer not null default 0,
+  planner_downloads  integer not null default 0,
+  tutorial_downloads integer not null default 0,
   max_downloads    integer not null default 10,
   bayarcash_ref    text,                                  -- Bayarcash transaction id
   created_at       timestamptz not null default now(),
