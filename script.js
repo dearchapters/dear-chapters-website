@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // CHECKOUT + FREE TRIAL
   // Payments stay switched off for visitors until CHECKOUT.live is true.
   // To test the real flow privately first, open the site with ?preview=1 on the end of the address.
-  const CHECKOUT = { live: false };
+  const CHECKOUT = { live: true };
   const qs = new URLSearchParams(location.search);
   const previewMode = qs.get("preview") === "1";
   const checkoutOn = CHECKOUT.live || previewMode;
