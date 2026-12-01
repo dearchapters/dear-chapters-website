@@ -79,6 +79,13 @@ revoke all on public.product_files  from anon, authenticated;
 revoke all on public.orders         from anon, authenticated;
 revoke all on public.payment_events from anon, authenticated;
 
+-- The functions use the private service_role key; give it access explicitly.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.orders         to service_role;
+grant select, insert, update, delete on public.payment_events to service_role;
+grant select, insert, update, delete on public.product_files  to service_role;
+grant select, insert, update, delete on public.subscribers    to service_role;
+
 -- 5. PRIVATE FILE STORAGE -----------------------------------------------------
 insert into storage.buckets (id, name, public)
 values ('planners', 'planners', false)
