@@ -20,7 +20,7 @@ const reply = (body: unknown, status = 200) =>
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-function emailHtml(name: string, label: string, link: string) {
+function emailHtml(name: string, label: string, link: string, tutorialLink: string) {
   return `<!doctype html><html><body style="margin:0;background:#F5F0E9;font-family:Arial,Helvetica,sans-serif;color:#493B3D">
 <div style="max-width:560px;margin:0 auto;padding:40px 24px">
 <p style="letter-spacing:4px;font-size:12px;color:#754C50;margin:0 0 28px">DEAR CHAPTERS</p>
@@ -28,6 +28,7 @@ function emailHtml(name: string, label: string, link: string) {
 <p style="font-size:16px;line-height:1.7;margin:0 0 8px">Thank you for trying Dear Chapters. Here is your download:</p>
 <p style="font-size:16px;line-height:1.7;margin:0 0 26px"><strong>${esc(label)}</strong></p>
 <p style="margin:0 0 30px"><a href="${link}" style="background:#754C50;color:#F5F0E9;text-decoration:none;padding:15px 28px;font-size:14px;letter-spacing:1px">DOWNLOAD THE TRIAL</a></p>
+<p style="font-size:14px;line-height:1.7;margin:0 0 24px">New to digital planning? Here is your <a href="${tutorialLink}" style="color:#754C50">step-by-step tutorial (PDF)</a>.</p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 10px">Import the file into a compatible digital note-taking app on your iPad or tablet to begin. It is designed primarily for landscape use.</p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 10px">If the button does not work, copy this address into your browser:<br><span style="word-break:break-all">${link}</span></p>
 <p style="font-size:14px;line-height:1.7;color:#766864;margin:0 0 28px">We hope you love it. Just reply to this email if you need anything.</p>
@@ -99,7 +100,7 @@ Deno.serve(async (req) => {
     try {
       const { data: file } = await supabase.from("product_files").select("label").eq("product", "trial").eq("edition", order.edition).eq("kind", "planner").maybeSingle();
       const link = `${Deno.env.get("SUPABASE_URL")}/functions/v1/download?t=${order.download_token}`;
-      await sendEmail(email, order.name, "Your free Dear Chapters trial", emailHtml(order.name, file?.label ?? "Dear Chapters Trial Edition", link));
+      await sendEmail(email, order.name, "Your free Dear Chapters trial", emailHtml(order.name, file?.label ?? "Dear Chapters Trial Edition", link, link + "&f=tutorial"));
       await supabase.from("orders").update({ emailed_at: new Date().toISOString() }).eq("id", order.id);
     } catch (err) {
       console.error("Trial email failed", err);
